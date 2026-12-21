@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Measuring the market loss of returnable glass bottles · The Anh Nguyen</title>
+  <meta name="description" content="Master thesis: a validated Bayesian estimator of returnable-bottle market loss from aggregate warehouse data, and what it is worth in an inventory policy. Interactive dashboard.">
+  <meta property="og:title" content="Measuring the market loss of returnable glass bottles">
+  <meta property="og:description" content="How do you measure bottles you can't track? A Bayesian distributed-lag model, validated by simulation and tested in a replenishment policy.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="nav__brand" href="../index.html"><img src="../assets/avatar.jpg" alt="" width="32" height="32"><span>The Anh Nguyen</span></a>
+      <ul class="nav__links">
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#outcomes">Outcomes</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ 1. HERO ============ -->
+    <section style="padding-bottom:2rem">
+      <div class="container">
+        <a class="back-link" href="../index.html#projects">← All projects</a>
+        <p class="eyebrow">Master thesis · TU/e × Haskoning · Beverage, returnable packaging · 2026</p>
+        <h1>Measuring the market loss of returnable glass bottles</h1>
+        <p class="lead">A validated Bayesian model that tells <em>late</em> bottles from <em>lost</em> ones, using only the warehouse data a brewer already has, and the replenishment decisions it improves.</p>
+        <div class="tiles hero-kpis">
+          <div class="tile"><p class="tile__value">≤ 0.6 pp</p><p class="tile__label">model bias in validation when its assumptions hold (1,200 simulated datasets)</p></div>
+          <div class="tile"><p class="tile__value">8.6×</p><p class="tile__label">more unserved demand when planning with the legacy KPI (simulated year)</p></div>
+          <div class="tile"><p class="tile__value">3.3×</p><p class="tile__label">higher total cost with the legacy KPI (simulated year, assumed costs)</p></div>
+        </div>
+        <ul class="chips" style="margin-top:1rem" aria-label="Tools and methods">
+          <li>Python</li><li>PyMC (Bayesian)</li><li>Discrete-event simulation</li><li>SARIMA</li><li>Inventory policy</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 2. THE DECISION ============ -->
+    <section style="padding-top:0">
+      <div class="container prose">
+        <h2>The decision</h2>
+        <p>Every year a brewer buys new bottles to replace those lost in the market, and every four weeks it plans empties replenishment. Its loss KPI, shipments minus returns in the same period, follows the volume trend instead of the loss. Pool planners needed a loss estimate, with its uncertainty, that they can put into each order.</p>
+      </div>
+    </section>
+
+    <!-- ============ 3. DASHBOARD ============ -->
+    <section id="dashboard" style="padding-top:0">
+      <div class="wide">
+        <div class="pbi" data-tabs>
+          <div class="pbi__bar">
+            <p class="pbi__title">Market-loss dashboard</p>
+            <span class="pbi__badge">Synthetic data and thesis simulation results · no company figures</span>
+          </div>
+          <div class="pbi__tabs" role="tablist" aria-label="Dashboard pages">
+            <button type="button" role="tab" id="t-legacy" aria-controls="mod-legacy">1 · Measure</button>
+            <button type="button" role="tab" id="t-validation" aria-controls="mod-validation">2 · Validate</button>
+            <button type="button" role="tab" id="t-policy" aria-controls="mod-policy">3 · Decide</button>
+          </div>
+
+          <!-- ---------- Tab 1: Measure (toy model) ---------- -->
+          <div role="tabpanel" id="mod-legacy" aria-labelledby="t-legacy">
+            <p class="pbi__q"><strong>Why does the legacy KPI mislead?</strong> A synthetic bottle pool, simulated weekly with the thesis' circulation-time fit (mean 22 weeks). Change the market and compare both measures with the loss we planted.</p>
+            <div class="dash__layout">
+              <form class="panel controls" aria-label="Scenario settings" onsubmit="return false">
+                <div class="control">
+                  <h3>Market pattern</h3>
+                  <div class="seg" role="group" aria-label="Market pattern">
+                    <button type="button" data-pattern="stable" aria-pressed="false">Stable</button>
+                    <button type="button" data-pattern="growing" aria-pressed="false">Growing</button>
+                    <button type="button" data-pattern="declining" aria-pressed="false">Declining</button>
+                    <button type="button" data-pattern="boomdrop" aria-pressed="true">Boom, then drop</button>
+                  </div>
+                </div>
+                <div class="control">
+                  <label for="lg-loss">True loss rate <output for="lg-loss"></output></label>
+                  <input id="lg-loss" type="range" min="2" max="30" step="1" value="5">
+                </div>
+                <div class="control">
+                  <h3>Legacy KPI window</h3>
+                  <div class="seg" role="group" aria-label="Legacy window">
+                    <button type="button" data-window="4" aria-pressed="false">Month</button>
+                    <button type="button" data-window="13" aria-pressed="false">Quarter</button>
+                    <button type="button" data-window="52" aria-pressed="true">Year</button>
+                  </div>
+                </div>
+                <div class="control">
+                  <label for="lg-foreign">Foreign bottles in mixed crates <output for="lg-foreign"></output></label>
+                  <input id="lg-foreign" type="range" min="0" max="40" step="1" value="0">
+                  <small>The legacy KPI counts them as the brewer's own.</small>
+                </div>
+                <div class="control">
+                  <label for="lg-assumed">Model's assumed share <output for="lg-assumed"></output></label>
+                  <input id="lg-assumed" type="range" min="0" max="40" step="1" value="0" disabled>
+                  <label class="toggle" style="justify-content:flex-start"><input id="lg-lock" type="checkbox" checked> Model knows the true share</label>
+                </div>
+                <label class="toggle"><input id="lg-season" type="checkbox" checked> Summer peak</label>
+              </form>
+
+              <div>
+                <div class="tiles" aria-live="polite">
+                  <div class="tile"><p class="tile__label">True loss</p><p class="tile__value" id="lg-kpi-true">–</p><p class="tile__delta">Planted</p></div>
+                  <div class="tile"><p class="tile__label">Legacy KPI, latest</p><p class="tile__value" id="lg-kpi-legacy">–</p><p class="tile__delta" id="lg-kpi-legacy-sub"></p></div>
+                  <div class="tile"><p class="tile__label">Lag-adjusted model, latest</p><p class="tile__value" id="lg-kpi-model">–</p><p class="tile__delta" id="lg-kpi-model-sub"></p></div>
+                </div>
+                <p class="story" id="lg-story" aria-live="polite"></p>
+                <div class="charts">
+                  <div class="panel viz" id="lg-viz-loss" data-label="Weekly loss rate reported by the legacy KPI and the lag-adjusted model against the planted true loss">
+                    <h3>Reported loss vs. the truth</h3>
+                    <p class="viz__sub">Three simulated years. The model shown is a simplified point version of the thesis' Bayesian estimator.</p>
+                    <ul class="viz-legend" id="lg-leg-loss"></ul>
+                    <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+                  </div>
+                  <div class="panel viz" id="lg-viz-flow" data-label="Weekly bottles shipped and returns counted">
+                    <h3>What the warehouse sees</h3>
+                    <p class="viz__sub">Returns trail shipments by about five months, so the two never line up in one window.</p>
+                    <ul class="viz-legend" id="lg-leg-flow"></ul>
+                    <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+                  </div>
+                </div>
+                <details class="table-view">
+                  <summary>Show the data as a table</summary>
+                  <div class="table-scroll"><table id="lg-table"><thead><tr><th>Week</th><th>Shipped</th><th>Returns counted</th><th>Legacy</th><th>Model</th><th>True</th></tr></thead><tbody></tbody></table></div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- ---------- Tab 2: Validate (thesis Ch.5) ---------- -->
+          <div role="tabpanel" id="mod-validation" aria-labelledby="t-validation" hidden>
+            <p class="pbi__q"><strong>Does the model find a loss we planted?</strong> An independent simulation planted a known loss, and the estimator only saw weekly flows. 100 runs per condition, including cases where the model's return-timing assumption is wrong (thesis Chapter 5).</p>
+            <div class="panel">
+              <div class="controls--row">
+                <div class="control">
+                  <h3>Experiment</h3>
+                  <div class="seg" role="group" aria-label="Experiment">
+                    <button type="button" data-exp="1" aria-pressed="false">Constant</button>
+                    <button type="button" data-exp="2" aria-pressed="false">Mild variation</button>
+                    <button type="button" data-exp="3" aria-pressed="true">Extreme spike</button>
+                  </div>
+                </div>
+                <div class="control">
+                  <h3>Real return timing</h3>
+                  <div class="seg" role="group" aria-label="Circulation-time scenario">
+                    <button type="button" data-ct="CT1" aria-pressed="true">As assumed</button>
+                    <button type="button" data-ct="CT2" aria-pressed="false">Faster</button>
+                    <button type="button" data-ct="CT3" aria-pressed="false">Slower</button>
+                    <button type="button" data-ct="CT4" aria-pressed="false">More spread</button>
+                  </div>
+                </div>
+                <div class="control">
+                  <h3>Estimate</h3>
+                  <div class="seg" role="group" aria-label="Configuration">
+                    <button type="button" data-config="cohort" aria-pressed="true">Per year</button>
+                    <button type="button" data-config="global" aria-pressed="false">Whole window</button>
+                  </div>
+                </div>
+              </div>
+              <p class="desc" id="vl-exp-desc"></p>
+              <p class="desc" id="vl-ct-desc"></p>
+            </div>
+            <div class="tiles" style="margin-top:.75rem" aria-live="polite">
+              <div class="tile"><p class="tile__label">Model: largest bias</p><p class="tile__value" id="vl-kpi-bias">–</p><p class="tile__delta">Mean of 100 runs</p></div>
+              <div class="tile"><p class="tile__label">Model: interval covers truth</p><p class="tile__value" id="vl-kpi-cover">–</p><p class="tile__delta">94% credible interval</p></div>
+              <div class="tile"><p class="tile__label">Legacy: widest spread</p><p class="tile__value" id="vl-kpi-range">–</p><p class="tile__delta">Across 100 runs</p></div>
+              <div class="tile"><p class="tile__label">Legacy: can go negative</p><p class="tile__value" id="vl-kpi-neg">–</p><p class="tile__delta">Ranges dipping below 0</p></div>
+            </div>
+            <p class="story" id="vl-story" aria-live="polite"></p>
+            <div class="charts">
+              <div class="panel viz" id="vl-viz" data-label="Planted loss versus model estimate with credible interval and legacy KPI with range, per year">
+                <h3>Planted vs. recovered loss</h3>
+                <p class="viz__sub">Dots are averages over 100 datasets. The model's bar is its average 94% credible interval; the legacy bar is its spread across runs, as it reports no interval.</p>
+                <ul class="viz-legend" id="vl-leg"></ul>
+                <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+              </div>
+            </div>
+            <details class="table-view">
+              <summary>Show the data as a table</summary>
+              <div class="table-scroll"><table id="vl-table"><thead><tr><th></th><th>Planted</th><th>Model</th><th>94% HDI</th><th>Bias</th><th>Legacy</th><th>Legacy range</th></tr></thead><tbody></tbody></table></div>
+            </details>
+          </div>
+
+          <!-- ---------- Tab 3: Decide (thesis Ch.7) ---------- -->
+          <div role="tabpanel" id="mod-policy" aria-labelledby="t-policy" hidden>
+            <p class="pbi__q"><strong>What is better measurement worth?</strong> Two warehouses run the same replenishment policy with the same demand and costs. <strong>A</strong> measures loss with the model, <strong>B</strong> with the legacy KPI. One simulated year, planted loss 24%, volumes indexed (start stock = 100), assumed costs (thesis Chapter 7).</p>
+            <div class="tiles" aria-live="polite">
+              <div class="tile"><p class="tile__label">Loss rate used (average)</p><p class="tile__value" id="pl-kpi-loss">–</p><p class="tile__delta">Only 2.3 pp apart</p></div>
+              <div class="tile"><p class="tile__label">Unserved demand, B vs A</p><p class="tile__value" id="pl-kpi-unserved">–</p><p class="tile__delta">Backlog in 6 vs 3 reviews</p></div>
+              <div class="tile"><p class="tile__label">Total cost, B vs A</p><p class="tile__value" id="pl-kpi-cost">–</p><p class="tile__delta">Purchase + holding + shortage</p></div>
+              <div class="tile"><p class="tile__label">Bottles bought by B</p><p class="tile__value" id="pl-kpi-bought">–</p><p class="tile__delta">More bottles <em>and</em> worse service</p></div>
+            </div>
+            <div class="panel" style="margin-top:.75rem">
+              <div class="scrubber">
+                <button type="button" class="btn-play" id="pl-play" aria-pressed="false">▶ Play the year</button>
+                <div class="control">
+                  <label for="pl-week">Operational year <output for="pl-week"></output></label>
+                  <input id="pl-week" type="range" min="1" max="52" step="1" value="1">
+                </div>
+              </div>
+              <div class="status" id="pl-status" aria-live="polite"></div>
+            </div>
+            <div class="charts charts--2">
+              <div class="panel viz" id="pl-viz-stock" data-label="Weekly on-hand stock for scenarios A and B">
+                <h3>Bottles on hand</h3>
+                <p class="viz__sub">B runs out for about four months mid-year (shaded).</p>
+                <ul class="viz-legend" id="pl-leg-weekly"></ul>
+                <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+              </div>
+              <div class="panel viz" id="pl-viz-unserved" data-label="Cumulative unserved demand for scenarios A and B">
+                <h3>Unserved demand (cumulative)</h3>
+                <p class="viz__sub">B's shortfall builds up during its stock-out.</p>
+                <ul class="viz-legend" aria-hidden="true"></ul>
+                <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+              </div>
+              <div class="panel viz" id="pl-viz-loss" data-label="Loss rate used at each of 13 reviews by scenarios A and B against the planted 24 percent">
+                <h3>Loss rate each warehouse believed</h3>
+                <p class="viz__sub">A stays near the truth. B swings from 13% to 6%, then to 37.5% as its own stock-out distorts its records.</p>
+                <ul class="viz-legend" id="pl-leg-loss"></ul>
+                <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+              </div>
+              <div class="panel viz" id="pl-viz-ret" data-label="Returns expected over the next four weeks at each review versus actual returns">
+                <h3>Why: returns expected over the next 4 weeks</h3>
+                <p class="viz__sub">The lag model follows the seasonal return wave; the same-period ratio stays flat.</p>
+                <ul class="viz-legend" id="pl-leg-ret"></ul>
+                <div class="viz-body"><div class="viz-plot"></div><div class="viz-tip" hidden></div></div>
+              </div>
+            </div>
+            <p class="viz-note">The average loss rates were close. The value came from <em>timing</em>: knowing when returns arrive, and carrying the uncertainty into each order.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. OUTCOMES & DELIVERABLES ============ -->
+    <section id="outcomes" style="padding-top:1rem">
+      <div class="container outcomes">
+        <div>
+          <h2>Outcomes</h2>
+          <ul>
+            <li>On real data, the legacy KPI reported a <strong>small fraction of the estimated loss</strong> for the two highest-volume bottle types. Exact figures stay confidential.</li>
+            <li>In validation the model recovered planted loss within 0.6 pp when its assumptions held, while the legacy KPI could report <strong>negative loss</strong>.</li>
+            <li>The biggest remaining uncertainty is one unmeasured input: the brewer's share of mixed crates. Counting it became the top, low-cost recommendation.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Deliverables</h2>
+          <ul>
+            <li>Bayesian loss estimator and return forecast per bottle type (PyMC), with uncertainty.</li>
+            <li>Independent discrete-event simulator to validate it without ground truth.</li>
+            <li>Replenishment-policy comparison and recommendations for planning and reporting.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. METHOD (collapsed) ============ -->
+    <section id="method" style="padding-top:0">
+      <div class="container">
+        <details class="method">
+          <summary>How I did it (6 steps)</summary>
+          <ol class="steps">
+            <li><h3>Fit return timing</h3><p>Fitted distributions to about 7,000 measured circulation times (4 bottle types), selected by AIC, and turned the winner into a weekly lag kernel.</p></li>
+            <li><h3>Build a no-loss benchmark</h3><p>Convolved the kernel with 184 weeks of shipments, adding bottles already in the market (Little's Law) and correcting for foreign bottles in mixed crates.</p></li>
+            <li><h3>Estimate the return probability</h3><p>Bayesian distributed-lag model, Negative Binomial likelihood, NUTS sampling. Loss = 1 − p, overall and per shipment year.</p></li>
+            <li><h3>Forecast returns</h3><p>Ran the same structure forward to forecast weekly returns, the input replenishment needs.</p></li>
+            <li><h3>Validate</h3><p>A discrete-event simulation with SARIMA shipments and Binomial bottle fates planted a known loss, independent of the estimator.</p></li>
+            <li><h3>Test the decision</h3><p>Fed both measures into the same periodic-review policy (Buchanan &amp; Abad, 1998) and simulated a year.</p></li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 6. LIMITATIONS & NEXT ============ -->
+    <section style="padding-top:0">
+      <div class="container prose">
+        <h2>Limitations and next steps</h2>
+        <ul>
+          <li>True loss is never observable. Return timing comes from one sampling campaign, and the cost comparison rests on assumed costs in a single simulated year.</li>
+          <li>Next: re-estimate yearly as cohorts mature, measure the mixed-crate share, and extend the return forecast into new-glass purchase planning.</li>
+        </ul>
+        <p><a href="../index.html#projects">← Back to all projects</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 2026 The Anh Nguyen · The company is called "BrewCo", as in the thesis. Charts use synthetic data and thesis simulation results only.</div>
+  </footer>
+  <script src="../js/viz.js" defer></script>
+  <script src="../data/thesis-data.js" defer></script>
+  <script src="../js/tabs.js" defer></script>
+  <script src="../js/thesis-legacy.js" defer></script>
+  <script src="../js/thesis-validation.js" defer></script>
+  <script src="../js/thesis-policy.js" defer></script>
+</body>
+</html>

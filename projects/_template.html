@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Copy to projects/<slug>.html. Follows the project page standard (README.md). Reference: rgb-market-loss.html.
+       Every number on this page must be in the project's BRIEF.md claims register. -->
+  <title>PROJECT TITLE · The Anh Nguyen</title>
+  <meta name="description" content="One sentence: the decision and the outcome.">
+  <meta property="og:title" content="PROJECT TITLE">
+  <meta property="og:description" content="One sentence: the decision and the outcome.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="nav__brand" href="../index.html"><img src="../assets/avatar.jpg" alt="" width="32" height="32"><span>The Anh Nguyen</span></a>
+      <ul class="nav__links">
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#outcomes">Outcomes</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO: title, one-line outcome, 3 KPI tiles, tool chips, links -->
+    <section style="padding-bottom:2rem">
+      <div class="container">
+        <a class="back-link" href="../index.html#projects">← All projects</a>
+        <p class="eyebrow">Personal project · INDUSTRY · ROLE IT PROVES · YEAR</p>
+        <h1>PROJECT TITLE</h1>
+        <p class="lead">One line: what you built and the decision it improves.</p>
+        <div class="tiles hero-kpis">
+          <div class="tile"><p class="tile__value">KPI 1</p><p class="tile__label">what it means (data basis)</p></div>
+          <div class="tile"><p class="tile__value">KPI 2</p><p class="tile__label">what it means (data basis)</p></div>
+          <div class="tile"><p class="tile__value">KPI 3</p><p class="tile__label">what it means (data basis)</p></div>
+        </div>
+        <ul class="chips" style="margin-top:1rem" aria-label="Tools and methods"><li>Python</li><li>Power BI</li></ul>
+        <p class="links-row"><a href="https://github.com/theanhtom1199/REPO">Code on GitHub</a> <a href="#">Power BI report</a></p>
+      </div>
+    </section>
+
+    <!-- 2. THE DECISION: 2–3 sentences -->
+    <section style="padding-top:0">
+      <div class="container prose">
+        <h2>The decision</h2>
+        <p>Who decides what, how often, and what goes wrong today.</p>
+      </div>
+    </section>
+
+    <!-- 3. DASHBOARD: Power BI style, max 3 tabs (see README "Dashboard standard") -->
+    <section id="dashboard" style="padding-top:0">
+      <div class="wide">
+        <div class="pbi" data-tabs>
+          <div class="pbi__bar">
+            <p class="pbi__title">DASHBOARD TITLE</p>
+            <span class="pbi__badge">Synthetic data / Source: DATASET (licence)</span>
+          </div>
+          <div class="pbi__tabs" role="tablist" aria-label="Dashboard pages">
+            <button type="button" role="tab" id="t-1" aria-controls="p-1">1 · Diagnose</button>
+            <button type="button" role="tab" id="t-2" aria-controls="p-2">2 · Plan</button>
+          </div>
+          <div role="tabpanel" id="p-1" aria-labelledby="t-1">
+            <p class="pbi__q"><strong>Planner's question?</strong> One line of context.</p>
+            <div class="panel"><div class="controls--row"><!-- slicers: .control > h3 + .seg buttons, or label + input[type=range] --></div></div>
+            <div class="tiles" style="margin-top:.75rem" aria-live="polite"><!-- .tile KPI cards with change vs baseline --></div>
+            <div class="charts charts--2"><!-- .panel.viz blocks: h3, .viz__sub, ul.viz-legend, .viz-body > .viz-plot + .viz-tip --></div>
+            <details class="table-view"><summary>Show the data as a table</summary><div class="table-scroll"><table></table></div></details>
+          </div>
+          <div role="tabpanel" id="p-2" aria-labelledby="t-2" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OUTCOMES & DELIVERABLES: 3 bullets each -->
+    <section id="outcomes" style="padding-top:1rem">
+      <div class="container outcomes">
+        <div><h2>Outcomes</h2><ul><li>Outcome with a number.</li><li>…</li><li>…</li></ul></div>
+        <div><h2>Deliverables</h2><ul><li>Model / tool.</li><li>Dashboard (site + Power BI).</li><li>Recommendation.</li></ul></div>
+      </div>
+    </section>
+
+    <!-- 5. METHOD: collapsed, 4–6 steps -->
+    <section id="method" style="padding-top:0">
+      <div class="container">
+        <details class="method">
+          <summary>How I did it</summary>
+          <ol class="steps"><li><h3>Step</h3><p>One or two sentences.</p></li></ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. LIMITATIONS & NEXT: 2 bullets -->
+    <section style="padding-top:0">
+      <div class="container prose">
+        <h2>Limitations and next steps</h2>
+        <ul><li>…</li><li>…</li></ul>
+        <p><a href="../index.html#projects">← Back to all projects</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container">© 2026 The Anh Nguyen</div></footer>
+  <script src="../js/viz.js" defer></script>
+  <script src="../data/SLUG.js" defer></script>
+  <script src="../js/tabs.js" defer></script>
+  <!-- <script src="../js/SLUG.js" defer></script> -->
+</body>
+</html>

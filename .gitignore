@@ -1,0 +1,3 @@
+# Local-only helpers (reference private thesis paths)
+tools/
+.DS_Store
