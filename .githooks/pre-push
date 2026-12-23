@@ -1,4 +1,4 @@
 #!/bin/sh
 # Blocks a push when forbidden strings are found. Activate once: git config core.hooksPath .githooks
 cd "$(git rev-parse --show-toplevel)" || exit 1
-python3 -I .githooks/scan.py || { echo "pre-push: fix the hits above (or update ~/Projects/.private/forbidden.txt)"; exit 1; }
+python3 -I .githooks/scan.py || { echo "pre-push: fix the hits above (or update ~/Career/Projects/.private/forbidden.txt)"; exit 1; }

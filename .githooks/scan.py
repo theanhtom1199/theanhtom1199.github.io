@@ -2,7 +2,7 @@
 """Scan files that will be published for forbidden strings.
 
 The list lives OUTSIDE the repo (it contains confidential values):
-  $FORBIDDEN_LIST, default ~/Projects/.private/forbidden.txt
+  $FORBIDDEN_LIST, default ~/Career/Projects/.private/forbidden.txt
 Lines: one literal per line, case-insensitive; "warn:" prefix = warning only; "#" = comment.
 Usage: python3 .githooks/scan.py [files...]   (default: all git-tracked + untracked, non-ignored files)
 Exit 1 if a blocking string is found or the list is missing (fail safe).
@@ -10,7 +10,7 @@ Exit 1 if a blocking string is found or the list is missing (fail safe).
 import os, subprocess, sys
 from pathlib import Path
 
-lst = Path(os.environ.get("FORBIDDEN_LIST", Path.home() / "Projects/.private/forbidden.txt"))
+lst = Path(os.environ.get("FORBIDDEN_LIST", Path.home() / "Career/Projects/.private/forbidden.txt"))
 if not lst.exists():
     sys.exit(f"scan: forbidden list not found at {lst}; refusing to continue.")
 block, warn = [], []

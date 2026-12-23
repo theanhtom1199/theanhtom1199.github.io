@@ -1,5 +1,8 @@
 # Personal portfolio site
-A static site (HTML, CSS and vanilla JS, no build step) for `theanhtom1199.github.io`. It is part of the `~/Projects` hub; start with `~/Projects/CLAUDE.md`.
+
+> Editing the site yourself? Start with [EDITING_GUIDE.md](EDITING_GUIDE.md).
+
+A static site (HTML, CSS and vanilla JS, no build step) for `theanhtom1199.github.io`. It is part of the `~/Career/Projects` hub; start with `~/Career/Projects/CLAUDE.md`.
 
 ## Structure
 ```
@@ -47,12 +50,12 @@ Hero (title, one-line outcome, 3 KPI tiles, tool chips, links) → The decision 
 - Scenario inputs either simulate live in JS or select from precomputed grids in `data/<slug>.js`.
 
 ## Workflows
-**Preview:** `cd ~/Projects/portfolio && python3 -m http.server 8765`, then open http://localhost:8765.
+**Preview:** `cd ~/Career/Projects/portfolio && python3 -m http.server 8765`, then open http://localhost:8765.
 
 **Small edit:** edit → preview → `git add -A && git commit -m "…"` → `git push` (only after the checks below). GitHub Pages redeploys in about 1 minute.
 
 **New project:** in Claude, use the `portfolio-new-project` skill. Or by hand:
-1. `cp -R ~/Projects/_templates/project ~/Projects/projects/NN-<industry>-<decision>`
+1. `cp -R ~/Career/Projects/_templates/project ~/Career/Projects/projects/NN-<industry>-<decision>`
 2. Fill `BRIEF.md`, do the analysis, set `SLUG` in `export_site.py` and run it.
 3. Copy `projects/_template.html` → `projects/<slug>.html`, then add a `<!-- CARD: slug -->` block to `index.html`.
 
@@ -67,11 +70,11 @@ Hero (title, one-line outcome, 3 KPI tiles, tool chips, links) → The decision 
 ## Publish an update (one command)
 
 ```sh
-cd ~/Projects/portfolio
+cd ~/Career/Projects/portfolio
 ./publish.sh "Short description of the change"
 ```
 
 GitHub Pages rebuilds automatically after every push, so the link on your CV
 (https://theanhtom1199.github.io/) always shows the latest version within about a minute.
 The CV link (`assets/CV_The-Anh-Nguyen.pdf`) also stays the same: replace the file, keep the name.
-The web CV has no phone number or postcode; its source is `~/Projects/_profile/cv/CV_The-Anh-Nguyen_WEB.docx`.
+The web CV has no phone number or postcode; its source is `~/Career/Projects/_profile/cv/CV_The-Anh-Nguyen_WEB.docx`.
